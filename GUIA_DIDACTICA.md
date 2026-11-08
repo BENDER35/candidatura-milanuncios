@@ -1,221 +1,221 @@
-# Guía Didáctica: candidatura_milanuncios.py
+# Didactic Guide: candidatura_milanuncios.py
 
-## Visión General
+## Overview
 
-Este script automatiza el proceso de candidatura espontánea a ofertas de trabajo en **Milanuncios**. Está diseñado para buscar anuncios según tus parámetros, extraer correos de contacto y enviar candidaturas personalizadas desde Gmail, manteniendo un registro para evitar duplicados.
-
----
-
-## Arquitectura del Script
-
-El script sigue un flujo de 5 pasos principales:
-
-1. **Carga de configuración** - Lee las variables del archivo `.env`
-2. **Scraping** - Busca y extrae anuncios de Milanuncios
-3. **Extracción de emails** - Obtiene el correo de contacto de cada anuncio
-4. **Filtrado y envío** - Envía candidaturas, evitando duplicados
-5. **Registro y resumen** - Guarda el historial y muestra estadísticas
+This script automates the spontaneous job application process on **Milanuncios**. It is designed to search for ads according to your parameters, extract contact emails, and send personalized applications from Gmail, keeping a record to avoid duplicates.
 
 ---
 
-## Estructura de Archivos
+## Script Architecture
+
+The script follows a 5-step main flow:
+
+1. **Configuration loading** - Reads variables from the `.env` file
+2. **Scraping** - Searches and extracts Milanuncios job ads
+3. **Email extraction** - Gets the contact email from each ad
+4. **Filtering and sending** - Sends applications, avoiding duplicates
+5. **Registration and summary** - Saves the history and shows statistics
+
+---
+
+## File Structure
 
 ```
 mil_env/
-├── candidatura_milanuncios.py    # Script principal
-├── .env                          # Configuración (no versionar)
-├── enviados.json                 # Historial de envíos (generado automáticamente)
-├── cv.pdf                        # Tu currículum (opcional)
-├── candidaturas.log              # Logs de ejecución
-└── GUIA_DIDACTICA.md             # Esta guía
+├── candidatura_milanuncios.py    # Main script
+├── .env                          # Configuration (do not version)
+├── enviados.json                 # Sending history (auto-generated)
+├── cv.pdf                        # Your curriculum (optional)
+├── candidaturas.log              # Execution logs
+└── GUIA_DIDACTICA.md             # This guide
 ```
 
 ---
 
-## Configuración (.env)
+## Configuration (.env)
 
-Antes de ejecutar, copia `.env.example` a `.env` y completa tus datos:
+Before running, copy `.env.example` to `.env` and fill in your data:
 
-| Variable | Descripción | Ejemplo |
+| Variable | Description | Example |
 |----------|-------------|---------|
-| `GMAIL_USER` | Tu dirección de correo Gmail | `usuario@gmail.com` |
-| `GMAIL_APP_PASSWORD` | **Contraseña de aplicación** de 16 caracteres (no tu contraseña normal) | `abcd efgh ijkl mnop` |
-| `CANDIDATO_NOMBRE` | Tu nombre para el correo | `Rodrigo Caballero` |
-| `CANDIDATO_TELEFONO` | Tu teléfono (opcional) | `+34 628861869` |
-| `BUSQUEDA` | Término de búsqueda en Milanuncios | `administrativo` |
-| `PROVINCIA` | Provincia (dejar vacío = toda España) | `madrid` |
-| `MAX_ANUNCIOS` | Máximo de anuncios a procesar | `30` |
-| `DELAY_ENTRE_PETICIONES` | Segundos de espera entre peticiones | `3` |
-| `MODO_PRUEBA` | `true` = solo muestra, no envía | `false` |
-| `DIAS_ENTRE_REENVIOS` | Días antes de reenviar a mismo email | `30` |
-| `LOG_LEVEL` | Nivel de logging (INFO, DEBUG, WARNING) | `INFO` |
+| `GMAIL_USER` | Your Gmail address | `user@gmail.com` |
+| `GMAIL_APP_PASSWORD` | **Application password** of 16 characters (not your normal password) | `abcd efgh ijkl mnop` |
+| `CANDIDATO_NOMBRE` | Your name for the email | `Rodrigo Caballero` |
+| `CANDIDATO_TELEFONO` | Your phone (optional) | `+34 628861869` |
+| `BUSQUEDA` | Search term on Milanuncios | `administrative` |
+| `PROVINCIA` | Province (empty = all Spain) | `madrid` |
+| `MAX_ANUNCIOS` | Maximum ads to process | `30` |
+| `DELAY_ENTRE_PETICIONES` | Seconds of wait between requests | `3` |
+| `MODO_PRUEBA` | `true` = only shows, doesn't send | `false` |
+| `DIAS_ENTRE_REENVIOS` | Days before re-sending to same email | `30` |
+| `LOG_LEVEL` | Logging level (INFO, DEBUG, WARNING) | `INFO` |
 
-**⚠️ Importante para Gmail:**
-Para usar Gmail, debes habilitar la verificación en 2 pasos y generar una **"contraseña de aplicación"** en la configuración de tu cuenta Google. Nunca uses tu contraseña normal.
+**⚠️ Important for Gmail:**
+To use Gmail, you must enable 2-step verification and generate an **"application password"** in your Google Account security settings. Never use your normal password.
 
 ---
 
-## Flujo de Ejecución Detallado
+## Detailed Execution Flow
 
-### 1. Inicialización y Validación
+### 1. Initialization and Validation
 
-Al iniciar, el script:
+On startup, the script:
 
-1. Configura el logging (consola + archivo `candidaturas.log`)
-2. Carga las variables de entorno
-3. Valida la configuración mínima (GMAIL_USER, BUSQUEDA, etc.)
-4. Genera un `SESSION_ID` único para correlacionar los logs
+1. Configures logging (console + `candidaturas.log` file)
+2. Loads environment variables
+3. Validates minimum configuration (GMAIL_USER, BUSQUEDA, etc.)
+4. Generates a unique `SESSION_ID` to correlate logs
 
-Si la validación falla, el script se detiene y muestra los errores.
+If validation fails, the script stops and shows errors.
 
-### 2. Scraping de Milanuncios
+### 2. Milanuncios Scraping
 
-El script busca páginas de resultados sucesivamente hasta alcanzar `MAX_ANUNCIOS`:
+The script searches result pages successively until reaching `MAX_ANUNCIOS`:
 
-```text
-Página 1 → Página 2 → Página 3 → ... → Página N
+```
+Page 1 → Page 2 → Page 3 → ... → Page N
 ```
 
-**¿Cómo funciona?**
+**How it works?**
 
-- Construye la URL con tu búsqueda y provincia
-- Realiza peticiones HTTP con User-Agent aleatorio (rotación)
-- Analiza el HTML buscando contenedores de anuncios
-- Los selectores CSS probados:
-  - `article.ma-AdCard` (layout moderno)
-  - `article[class*='AdCard']` (variantes)
-  - `div.aditem-detail` (layout legacy)
-  - `li.ma-AdCard` (otro formato)
+- Builds the URL with your search and province
+- Makes HTTP requests with random User-Agent (rotation)
+- Analyzes HTML looking for ad containers
+- Tested CSS selectors:
+  - `article.ma-AdCard` (modern layout)
+  - `article[class*='AdCard']` (variants)
+  - `div.aditem-detail` (legacy layout)
+  - `li.ma-AdCard` (another format)
 
-- Por cada tarjeta de anuncio:
-  - Extrae el título y URL
-  - Visita la página del anuncio (con delay aleatorio)
-  - Extrae el email de contacto
+- For each ad card:
+  - Extracts title and URL
+  - Visits the ad page (with random delay)
+  - Extracts the contact email
 
-### 3. Extracción de Emails
+### 3. Email Extraction
 
-El extracción intenta múltiples métodos en orden:
+The extraction tries multiple methods in order:
 
-1. **Buscar en todo el texto de la página** - Usa expresión regular para encontrar `nombre@dominio.com`, luego filtra dominios genéricos
-2. **Atributos `mailto:`** - Busca enlaces `<a href="mailto:...">`
-3. **Atributos `data-email`** - Busca `data-email="email@dominio.com"`
-4. **Atributos `data-contact`** - Busca `data-contact` con email
+1. **Search in all page text** - Uses regex to find `name@domain.com`, then filters generic domains
+2. **`mailto:` attributes** - Searches for `<a href="mailto:...">` links
+3. **`data-email` attributes** - Searches for `data-email="email@domain.com"`
+4. **`data-contact` attributes** - Searches for `data-contact` with email
 
-**Mejora importante:** El script ahora calcula un "score" (0.0 a 1.0) para cada email:
-- +0.2 si el nombre de usuario tiene 3-20 letras
-- -0.3 si parece genérico (info@, contacto@, etc.)
-- -0.2 si es dominio free (gmail.com, outlook.com)
+**Important improvement:** The script now calculates a "score" (0.0 to 1.0) for each email:
+- +0.2 if the username has 3-20 letters
+- -0.3 if it looks generic (info@, contacto@, etc.)
+- -0.2 if it's a free domain (gmail.com, outlook.com)
 
-Se prioriza el email con mejor score.
+The email with the best score is prioritized.
 
-### 4. Filtrado y Envío
+### 4. Filtering and Sending
 
-Una vez encontrados los anuncios:
+Once ads are found:
 
-1. **Cargar registro** - Lee `enviados.json` para saber qué correos ya contactaron
-2. **Filtrar por tiempo** - `ya_contactado()` verifica si fue hace menos de `DIAS_REENVIO` (30 días por defecto)
-3. **Ordenar por score** - Los emails con mejor calidad se envían primero
-4. **Enviar candidatura** - `enviar_candidatura()`:
-   - Genera asunto y cuerpo personalizados
-   - Adjunta `cv.pdf` si existe
-   - Si `MODO_PRUEBA=true`, solo muestra el correo (no envía)
-   - Si `MODO_PRUEBA=false`, conecta a SMTP Gmail y envía
-   - Espera 5-10 segundos entre envíos
+1. **Load registry** - Reads `enviados.json` to know which emails were already contacted
+2. **Filter by time** - `ya_contactado()` checks if it was less than `DIAS_REENVIO` (30 days by default)
+3. **Sort by score** - Higher quality emails sent first
+4. **Send application** - `enviar_candidatura()`:
+   - Generates personalized subject and body
+   - Attaches `cv.pdf` if it exists
+   - If `MODO_PRUEBA=true`, only shows the email (doesn't send)
+   - If `MODO_PRUEBA=false`, connects to Gmail SMTP and sends
+   - Waits 5-10 seconds between sends
 
-### 5. Registro y Resumen
+### 5. Registration and Summary
 
-Al finalizar:
+At the end:
 
-- Cada envío exitoso se guarda en `enviados.json` con:
-  - `fecha` (ISO format)
-  - `titulo` del anuncio
-  - `url` completa
-- Se muestra un resumen con:
-  - Total de anuncios procesados
-  - Candidades enviadas
-  - Omitidos (duplicados recientes)
-  - Fallos en envío
+- Each successful send is saved in `enviados.json` with:
+  - `date` (ISO format)
+  - `ad` title
+  - complete `url`
+- A summary is shown with:
+  - Total ads processed
+  - Candities sent
+  - Omitted (recent duplicates)
+  - Send failures
 
 ---
 
-## Características Principales Mejoradas
+## Key Enhanced Features
 
-### Retry Automático (tenacity)
+### Automatic Retry (tenacity)
 
-Las peticiones de red incluyen reintentos automáticos con backoff exponencial:
-- Intento 1: inmediato
-- Intento 2: después de 4 segundos
-- Intento 3: después de 8 segundos
-- Máximo 3 intentos antes de fallar
+Web requests include automatic retries with exponential backoff:
+- Attempt 1: immediate
+- Attempt 2: after 4 seconds
+- Attempt 3: after 8 seconds
+- Maximum 3 attempts before failing
 
-Esto maneja fallos intermitentes de red o bloqueos temporales.
+Handles intermittent network failures or temporary blocks.
 
-### Rotación de Headers
+### Header Rotation
 
-Además del User-Agent, el script rota:
-- `Accept-Language` (distintos idiomas)
+Besides User-Agent, the script rotates:
+- `Accept-Language` (different languages)
 - `Accept-Encoding`
-- `Referer` (variados sitios)
+- `Referer` (various sites)
 
-Esto hace el tráfico más difícil de detectar y bloquear.
+This makes the traffic harder to detect and block.
 
-### Score de Calidad de Email
+### Email Quality Score
 
-No se toma el primer email encontrado al azar. El script evalúa cada email encontrado y prioriza:
-- Emails con nombres de usuario "naturales" (ej: `juan.perez@empresa.com`)
-- Evita emails genéricos de soporte o recursos humanos
-- Penaliza dominios free
+The script doesn't just take the first found email. It evaluates each found email and prioritizes:
+- Emails with "natural" usernames (e.g., `juan.perez@empresa.com`)
+- Avoids generic support or human resources emails
+- Penalizes free domains
 
-### Manejo Robusto de Errores
+### Robust Error Handling
 
-- Try/except en todas las operaciones críticas
-- Logging estructurado con niveles (INFO, WARNING, ERROR, DEBUG)
-- IDs de sesión para correlacionar ejecuciones
-- Fallos en envío no detienen el proceso completo
-
----
-
-## Modo Prueba vs Modo Real
-
-| Modo | Comportamiento |
-|------|----------------|
-| `MODO_PRUEBA=true` | El script muestra qué correos se enviarían pero **no los envía**. Ideal para probar configuración y scraping. |
-| `MODO_PRUEBA=false` | **Envía de verdad** las candidaturas. Requiere GMAIL_USER y GMAIL_APP_PASSWORD válidos. |
-
-**Siempre comienza con `MODO_PRUEBA=true`** para verificar que el scraping y la configuración funcionen correctamente.
+- Try/except in all critical operations
+- Structured logging with levels (INFO, WARNING, ERROR, DEBUG)
+- Session IDs for correlating executions
+- Send failures don't stop the complete process
 
 ---
 
-## Solución de Problemas
+## Test Mode vs Real Mode
 
-### Problema: "Error de autenticación Gmail"
-**Causa:** Contraseña de aplicación incorrecta o GMAIL_USER mal configurado.
-**Solución:** Verifica generando una nueva contraseña de aplicación en Google Account → Security → App passwords.
+| Mode | Behavior |
+|------|----------|
+| `MODO_PRUEBA=true` | The script shows which emails would be sent but **doesn't send them**. Ideal for testing configuration and scraping. |
+| `MODO_PRUEBA=false` | **Actually sends** the applications. Requires valid GMAIL_USER and GMAIL_APP_PASSWORD. |
 
-### Problema: "No se encontraron anuncios con email"
-**Causa:** Milanincios cambió su HTML o la búsqueda es muy específica.
-**Solución:** 
-- Prueba con términos de búsqueda más amplios
-- Ejecuta en modo `MODO_PRUEBA=true` para ver qué encuentra el scraper
-- Revisa `candidaturas.log` para debugging
-
-### Problema: "El script se detiene después de pocas páginas"
-**Causa:** Milanuncios está bloqueando las peticiones.
-**Solución:**
-- Aumenta `DELAY_ENTRE_PETICIONES` en `.env`
-- Verifica tu IP no tenga restricciones
-- El script incluye retry automático para casos intermitentes
-
-### Problema: "¿Puedo usar otro correo en lugar de Gmail?"
-**Respuesta:** El script está optimizado para Gmail con SMTP en puerto 587 + TLS. Para otros proveedores, se necesitarían ajustes en la sección de `enviar_candidatura()`.
+**Always start with `MODO_PRUEBA=true`** to verify that scraping and configuration work correctly.
 
 ---
 
-## Personalización Avanzada
+## Troubleshooting
 
-### Añadir Nuevos Selectores CSS
+### Problem: "Gmail Authentication Error"
+**Cause:** Incorrect application password or misconfigured GMAIL_USER.
+**Solution:** Verify by generating a new application password in Google Account → Security → App passwords.
 
-Si Milanuncios cambia su diseño, puedes añadir nuevos selectores en la función `scrape_anuncios()`:
+### Problem: "No job ads found with email"
+**Cause:** Milanuncios changed its HTML or the search is too specific.
+**Solution:**
+- Try more broad search terms
+- Run in `MODO_PRUEBA=true` mode to see what the scraper finds
+- Review `candidaturas.log` for debugging
+
+### Problem: "Script stops after few pages"
+**Cause:** Milanuncios is blocking requests.
+**Solution:**
+- Increase `DELAY_ENTRE_PETICIONES` in `.env`
+- Verify your IP doesn't have restrictions
+- The script includes automatic retry for intermittent cases
+
+### Problem: "Can I use an email other than Gmail?"
+**Answer:** The script is optimized for Gmail with SMTP on port 587 + TLS. For other providers, adjustments in the `enviar_candidatura()` section would be needed.
+
+---
+
+## Advanced Customization
+
+### Adding New CSS Selectors
+
+If Milanuncios changes its design, you can add new selectors in the `scrape_anuncios()` function:
 
 ```python
 tarjetas = (
@@ -223,31 +223,31 @@ tarjetas = (
     or soup.select("article[class*='AdCard']")
     or soup.select("div.aditem-detail")
     or soup.select("li.ma-AdCard")
-    or soup.select("div.job-listings > div")  # Tu nuevo selector
+    or soup.select("div.job-listings > div")  # Your new selector
 )
 ```
 
-### Modificar la Plantilla de Correo
+### Modifying the Email Template
 
-Edita la función `generar_correo()` para cambiar el asunto/cuerpo. Puedes añadir personalización por sector o experiencia.
+Edit the `generar_correo()` function to change subject/body. You can add sector-specific personalization or experience.
 
-### Cambiar el Umbral de Score
+### Changing the Score Threshold
 
-En `extraer_email_anuncio()`, la función `scor_email()` determina qué email tomar. Modifica los pesos para ajustar la preferencia.
-
----
-
-## Próximas Posibles Mejoras (No Implementadas en Versión Actual)
-
-- Integración con Selenium/Playwright para renderizado JavaScript
-- Detección automática de CAPTCHAs
-- Envío a múltiples destinatarios por anuncio
-- Informe estadístico en tiempo real
-- Integración con APIs de ofertas de empleo
-- Interface gráfica (GUI) con Tkinter o Web
+In `extraer_email_anuncio()`, the `scor_email()` function determines which email to take. Modify the weights to adjust preference.
 
 ---
 
-## Licencia
+## Possible Future Improvements (Not Implemented in Current Version)
 
-Script de código abierto para uso personal. Modifica y distribuye libremente, pero recuerda respetar los términos de Milanuncios y las políticas de envío de spam de Gmail.
+- Integration with Selenium/Playwright for JavaScript rendering
+- Automatic CAPTCHA detection
+- Sending to multiple recipients per ad
+- Real-time statistics report
+- Job offers APIs integration
+- Graphical interface (GUI) with Tkinter or Web
+
+---
+
+## License
+
+Open source script for personal use. Modify and distribute freely, but remember to respect Milanuncios terms and Gmail spam sending policies.

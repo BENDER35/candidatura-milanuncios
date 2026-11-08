@@ -1,100 +1,100 @@
-# Candidaturas Espontáneas — Milanuncios
+# Spontaneous Applications — Milanuncios
 
-Script Python que busca ofertas de trabajo en Milanuncios, extrae los correos de contacto de los anuncios y envía candidaturas espontáneas personalizadas desde Gmail.
+Python script that searches for job offers on Milanuncios, extracts contact emails from ads, and sends personalized spontaneous applications via Gmail.
 
 ---
 
-## Estructura del proyecto
+## Project Structure
 
 ```
 sc_mil_emp/
-├── candidatura_milanuncios.py   # Script principal
-├── .env.example                 # Plantilla de configuración
-├── .env                         # Tu configuración (NO subir a Git)
-├── cv.pdf                       # Tu CV (opcional, se adjuntará automáticamente)
-├── requirements.txt             # Dependencias Python
-├── enviados.json                # Registro automático de envíos (se crea al ejecutar)
-└── candidaturas.log             # Log de ejecución (se crea al ejecutar)
+├── candidatura_milanuncios.py   # Main script
+├── .env.example                 # Environment template
+├── .env                         # Your configuration (DO NOT upload to Git)
+├── cv.pdf                       # Your CV (optional, automatically attached)
+├── requirements.txt             # Python dependencies
+├── enviados.json                # Automatic sending record (created when running)
+└── candidaturas.log             # Execution log (created when running)
 ```
 
 ---
 
-## Instalación
+## Installation
 
 ```bash
-# 1. Instalar dependencias
+# 1. Install dependencies
 python3 -m pip install -r requirements.txt
 
-# 2. Copiar y configurar el archivo de entorno
+# 2. Copy and configure the environment file
 cp .env.example .env
-nano .env   # o cualquier editor de texto
+nano .env   # or any text editor
 ```
 
 ---
 
-## Configuración del archivo `.env`
+## `.env` Configuration
 
-| Variable | Descripción | Ejemplo |
+| Variable | Description | Example |
 |---|---|---|
-| `GMAIL_USER` | Tu dirección Gmail | `tucorreo@gmail.com` |
-| `GMAIL_APP_PASSWORD` | Contraseña de aplicación de 16 dígitos | `abcd efgh ijkl mnop` |
-| `CANDIDATO_NOMBRE` | Tu nombre completo | `Ana García López` |
-| `CANDIDATO_TELEFONO` | Tu teléfono de contacto | `+34 600 123 456` |
-| `BUSQUEDA` | Término de búsqueda | `administrativo`, `cocina`, `informatica` |
-| `PROVINCIA` | Provincia a filtrar (vacío = España entera) | `madrid`, `barcelona` |
-| `MAX_ANUNCIOS` | Límite de anuncios a procesar | `30` |
-| `DELAY_ENTRE_PETICIONES` | Segundos entre peticiones web | `3` |
-| `MODO_PRUEBA` | `true` = no envía correos, solo muestra | `true` / `false` |
-| `DIAS_ENTRE_REENVIOS` | Días antes de volver a contactar el mismo email | `30` |
+| `GMAIL_USER` | Your Gmail address | `tucorreo@gmail.com` |
+| `GMAIL_APP_PASSWORD` | 16-digit application password | `abcd efgh ijkl mnop` |
+| `CANDIDATO_NOMBRE` | Your full name | `Ana García López` |
+| `CANDIDATO_TELEFONO` | Your contact phone | `+34 600 123 456` |
+| `BUSQUEDA` | Search term | `administrative`, `kitchen`, `informatics` |
+| `PROVINCIA` | Province to filter (empty = whole Spain) | `madrid`, `barcelona` |
+| `MAX_ANUNCIOS` | Limit of ads to process | `30` |
+| `DELAY_ENTRE_PETICIONES` | Seconds between web requests | `3` |
+| `MODO_PRUEBA` | `true` = doesn't send, just shows | `true` / `false` |
+| `DIAS_ENTRE_REENVIOS` | Days before contacting same email again | `30` |
 
-### ⚠️ Cómo obtener la Contraseña de Aplicación de Gmail
+### ⚠️ How to Get Gmail Application Password
 
-1. Ve a tu [Cuenta de Google](https://myaccount.google.com/)
-2. **Seguridad** → **Verificación en dos pasos** → actívala si no lo está
-3. Busca **Contraseñas de aplicaciones**
-4. Crea una nueva contraseña (elige "Otra" y ponle nombre "Candidaturas")
-5. Copia los 16 caracteres al campo `GMAIL_APP_PASSWORD` del `.env`
+1. Go to your [Google Account](https://myaccount.google.com/)
+2. **Security** → **2-Step Verification** → Enable if not already active
+3. Find **Application Passwords**
+4. Create a new password (choose "Other" and name it "Applications")
+5. Copy the 16 characters to `GMAIL_APP_PASSWORD` in `.env`
 
 ---
 
-## Uso
+## Usage
 
 ```bash
-# Modo prueba (recomendado primero) — solo muestra, no envía
+# Test mode (recommended first) — only shows, doesn't send
 python3 candidatura_milanuncios.py
 
-# Cuando estés listo, cambia MODO_PRUEBA=false en .env y vuelve a ejecutar
+# When ready, change MODO_PRUEBA=false in .env and run again
 python3 candidatura_milanuncios.py
 ```
 
 ---
 
-## Funcionamiento interno
+## Internal Workflow
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  1. Lee configuración desde .env                        │
-│  2. Busca anuncios en Milanuncios (con paginación)      │
-│  3. Visita cada anuncio y extrae el email de contacto   │
-│  4. Filtra emails ya contactados (enviados.json)        │
-│  5. Envía candidatura personalizada por SMTP+TLS        │
-│  6. Registra cada envío exitoso en enviados.json        │
-│  7. Guarda log completo en candidaturas.log             │
+│  1. Read configuration from .env                        │
+│  2. Search job ads on Milanuncios (with pagination)     │
+│  3. Visit each ad and extract contact email             │
+│  4. Filter already-contacted emails (enviados.json)     │
+│  5. Send personalized application via SMTP+TLS          │
+│  6. Record each successful send in enviados.json        │
+│  7. Save complete log in candidaturas.log              │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Notas importantes
+## Important Notes
 
-- **CV**: Coloca tu CV como `cv.pdf` en la misma carpeta. Se adjuntará automáticamente.
-- **Anti-duplicados**: El script guarda en `enviados.json` los correos ya contactados y no vuelve a escribirles hasta pasado el tiempo configurado en `DIAS_ENTRE_REENVIOS`.
-- **Límites de Gmail**: Gmail permite ~500 correos/día desde SMTP. No abuses.
-- **Delays**: El script espera entre peticiones web para no sobrecargar Milanuncios.
-- **RGPD**: Solo envía a emails publicados voluntariamente por anunciantes que buscan candidatos.
+- **CV**: Place your CV as `cv.pdf` in the same folder. It will be automatically attached.
+- **No duplicates**: The script saves contacted emails in `enviados.json` and won't re-contact them until the time configured in `DIAS_ENTRE_REENVIOS` has passed.
+- **Gmail limits**: Gmail allows ~500 emails/day via SMTP. Don't abuse this.
+- **Delays**: The script waits between web requests to avoid overloading Milanuncios.
+- **GDPR**: Only sends to emails voluntarily published by advertisers looking for candidates.
 
 ---
 
-## Personalizar la plantilla del correo
+## Customizing the Email Template
 
-Edita la función `generar_correo()` en `candidatura_milanuncios.py` para adaptar el texto a tu perfil profesional.
+Edit the `generar_correo()` function in `candidatura_milanuncios.py` to adapt the text to your professional profile.
