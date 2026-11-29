@@ -1,0 +1,66 @@
+# Didactic guide: Spontaneous Applications — Milanuncios
+
+[Español](README.md) · [English](README_EN.md) · [Bable/Asturianu](README_AST.md) · [Guía ES](GUIA_DIDACTICA.md) · [Guía EN](GUIA_DIDACTICA_EN.md) · [Guía AST](GUIA_DIDACTICA_AST.md)
+
+## Goal
+
+Learn how to use `bin/Activate.ps1` step by step, understand each option and verify the result.
+
+## Before you start
+
+Python script that searches for job offers on Milanuncios, extracts contact emails from ads, and sends personalized spontaneous applications via Gmail.
+
+## Step 1. Prepare the environment
+
+```bash
+git clone https://github.com/BENDER35/candidatura-milanuncios.git
+cd candidatura-milanuncios
+chmod +x bin/Activate.ps1
+```
+
+## Step 2. Test safely
+
+Run the help or dry-run mode first (if available) and read the output:
+
+```bash
+./bin/Activate.ps1 --help
+```
+
+## Step 3. Run a real case
+
+```bash
+├── candidatura_milanuncios.py   # Main script
+├── .env.example                 # Environment template
+├── .env                         # Your configuration (DO NOT upload to Git)
+├── cv.pdf                       # Your CV (optional, automatically attached)
+├── requirements.txt             # Python dependencies
+├── enviados.json                # Automatic sending record (created when running)
+```
+
+## Step 4. Verify
+
+- Check the generated files and terminal output.
+- Run `git status` to confirm no unexpected changes.
+- If something fails, rerun with `--help` and review the requirements.
+
+## Exercises
+
+1. Run the script with each main option and note the differences.
+2. Change one parameter and explain how the result changes.
+3. Restore the initial state with `git checkout -- .`.
+
+## Troubleshooting
+
+| Symptom | Action |
+|---|---|
+| `Permission denied` | `chmod +x bin/Activate.ps1` |
+| Missing Python module | `python3 -m pip install <module>` |
+| Mirror not syncing | Check `GITLAB_TOKEN` / `GH_TOKEN` secrets |
+
+## Glossary
+
+- **script**: file with instructions to automate a task.
+- **mirror**: identical copy of the repository on another platform.
+- **dry-run**: simulation that changes nothing.
+
+For more context: Python script that searches for job offers on Milanuncios, extracts contact emails from ads, and sends personalized spontaneous applications via Gmail..

@@ -1,0 +1,55 @@
+# Spontaneous Applications — Milanuncios
+
+[Español](README.md) · [English](README_EN.md) · [Bable/Asturianu](README_AST.md) · [Guía ES](GUIA_DIDACTICA.md) · [Guía EN](GUIA_DIDACTICA_EN.md) · [Guía AST](GUIA_DIDACTICA_AST.md)
+
+> Documentation available in Spanish, English and Asturian (bable).
+
+## Description
+
+Python script that searches for job offers on Milanuncios, extracts contact emails from ads, and sends personalized spontaneous applications via Gmail.
+
+## Main files
+
+- `bin/Activate.ps1`
+- `candidatura_milanuncios.py`
+
+
+## Requirements
+
+- Git and a Bash terminal (Linux, macOS or WSL).
+- Python 3 or PowerShell depending on the script.
+- Execute permission: `chmod +x *.sh`.
+
+## Installation
+
+```bash
+git clone https://github.com/BENDER35/candidatura-milanuncios.git
+cd candidatura-milanuncios
+chmod +x *.sh scripts/*.sh 2>/dev/null || true
+```
+
+## Usage
+
+```bash
+├── candidatura_milanuncios.py   # Main script
+├── .env.example                 # Environment template
+├── .env                         # Your configuration (DO NOT upload to Git)
+├── cv.pdf                       # Your CV (optional, automatically attached)
+├── requirements.txt             # Python dependencies
+├── enviados.json                # Automatic sending record (created when running)
+```
+
+Run `--help` to see the actual options.
+
+## Automatic mirror
+
+Bidirectional synchronization GitHub ↔ GitLab using GitHub Actions and GitLab CI. Tokens are stored as secrets (`GITLAB_TOKEN` on GitHub, `GH_TOKEN` on GitLab).
+
+- GitHub: `BENDER35/candidatura-milanuncios`
+- GitLab: `BENDER_5000/candidatura-milanuncios`
+
+To force a manual sync, run `scripts/mirror-to-gitlab.sh` or `scripts/mirror-to-github.sh`.
+
+## License
+
+See the `LICENSE` file in the repository.
