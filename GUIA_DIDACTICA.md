@@ -251,3 +251,9 @@ In `extraer_email_anuncio()`, the `scor_email()` function determines which email
 ## License
 
 Open source script for personal use. Modify and distribute freely, but remember to respect Milanuncios terms and Gmail spam sending policies.
+
+## Apéndice: Windows
+
+1. Instala WSL2 con `wsl --install` y trabaja desde la distro Ubuntu.
+2. Para sincronizar espejos desde PowerShell, define `GITLAB_TOKEN` o `GH_TOKEN` y ejecuta el `.ps1` correspondiente en `scripts/`.
+3. Comprueba el resultado con `git status` y con `git ls-remote` en ambas plataformas.
