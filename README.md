@@ -143,3 +143,20 @@ $env:GH_TOKEN = "tu-token-de-github"
 ```
 
 Los repositorios de destino ya vienen configurados en `mirror.json`; también puedes indicarlos con `--repo=owner/name.git`.
+
+<!-- PLATAFORMAS:INICIO -->
+## Plataformas: Windows · Android (APK) · Termux y espejo GitHub <-> GitLab
+
+| Plataforma | Versión en este repo | Uso |
+|---|---|---|
+| Linux | Programa principal del repo (`candidatura_milanuncios.py`) | Ejecuta el programa como indica el README principal |
+| Windows | `windows/candidatura-milanuncios.cmd` / `windows/candidatura-milanuncios.ps1` | `powershell -ExecutionPolicy Bypass -File windows\candidatura-milanuncios.ps1 --list` · `windows\candidatura-milanuncios.cmd` |
+| Android (APK) | `android/candidatura-milanuncios.apk` (WebView + puente a Termux) | Instala el APK y pulsa «Ejecutar en Termux» (requiere Termux de F-Droid) |
+| Termux | `termux/candidatura-milanuncios.sh` | `bash termux/candidatura-milanuncios.sh --install` · `bash termux/candidatura-milanuncios.sh --list` · `bash termux/candidatura-milanuncios.sh --run 1` |
+
+- **Espejo bidireccional automático:** GitHub: https://github.com/BENDER35/candidatura-milanuncios · GitLab: https://gitlab.com/BENDER_5000/candidatura-milanuncios
+- GitLab → GitHub: *push mirror* nativo de GitLab (Settings → Repository → Mirroring) + respaldo `mirror-pull-gitlab.yml`.
+- GitHub → GitLab: workflow `mirror-to-gitlab.yml` + `scripts/mirror.sh --to gitlab` (sin `--force`; si diverge, avisa).
+- Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
+- Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
+<!-- PLATAFORMAS:FIN -->
